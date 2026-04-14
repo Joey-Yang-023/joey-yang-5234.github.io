@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MBTI交友适配测试 | 你的最佳交友类型</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: #F6F8F5;
+            color: #2D2A32;
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            padding-bottom: 60px;
+        }
+
+        /* 莫兰迪灰绿色渐变 */
+        .header {
+            background: linear-gradient(135deg, #8A9A87 0%, #A1B09E 100%);
+            color: white;
+            padding: 32px 20px;
+            text-align: center;
+            border-radius: 0 0 24px 24px;
+            box-shadow: 0 4px 20px rgba(138, 154, 135, 0.15);
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .container {
+            padding: 24px 20px;
+        }
+
+        .progress {
+            text-align: center;
+            font-size: 13px;
+            color: #777;
+            margin: 10px 0 20px;
+        }
+
+        .question-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.05);
+            display: none;
+        }
+
+        .question-card.active {
+            display: block;
+        }
+
+        .question-title {
+            font-size: 17px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            color: #333;
+        }
+
+        /* 莫兰迪选项色 */
+        .option {
+            display: block;
+            width: 100%;
+            padding: 16px;
+            margin: 10px 0;
+            background: #F2F5F0;
+            border: 1.5px solid #DCE5D9;
+            border-radius: 12px;
+            font-size: 15px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .option:hover {
+            border-color: #8A9A87;
+            background: #E9EFE6;
+        }
+
+        .option.selected {
+            background: #8A9A87;
+            color: white;
+            border-color: #8A9A87;
+        }
+
+        /* 按钮主色 */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border-radius: 14px;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            background: #8A9A87;
+            color: white;
+            margin-top: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:disabled {
+            background: #C1C9BE;
+            cursor: not-allowed;
+        }
+
+        .result {
+            display: none;
+            text-align: center;
+        }
+
+        .result-box {
+            background: white;
+            border-radius: 20px;
+            padding: 32px 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            margin: 20px 0;
+        }
+
+        .mbti-type {
+            font-size: 38px;
+            font-weight: 700;
+            color: #8A9A87;
+            margin-bottom: 8px;
+        }
+
+        .mbti-name {
+            font-size: 20px;
+            font-weight: 500;
+            margin-bottom: 28px;
+            color: #333;
+        }
+
+        .analysis-item {
+            text-align: left;
+            margin: 18px 0;
+            padding: 16px;
+            background: #F6F8F5;
+            border-radius: 12px;
+        }
+
+        .analysis-title {
+            font-weight: 600;
+            color: #8A9A87;
+            margin-bottom: 8px;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .analysis-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #444;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #E9EFE6;
+            color: #8A9A87;
+            font-size: 12px;
+            border-radius: 6px;
+            margin: 2px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>MBTI交友适配测试</h1>
+        <p>25题精准测出最适合你的交友类型</p>
+    </div>
+
+    <div class="container">
+        <div class="progress" id="progress">进度：0 / 25</div>
+
+        <div id="questions"></div>
+        <button class="btn" id="nextBtn" disabled>下一题</button>
+
+        <div class="result" id="result">
+            <div class="result-box">
+                <div class="mbti-type" id="mbtiResult"></div>
+                <div class="mbti-name" id="mbtiName"></div>
+
+                <div class="analysis-item">
+                    <div class="analysis-title">🤝 交友核心特质</div>
+                    <div class="analysis-text" id="an1"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">✨ 交友心动触发点</div>
+                    <div class="analysis-text" id="an2"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">🗣️ 最佳相处沟通方式</div>
+                    <div class="analysis-text" id="an3"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">🌟 友情价值供给</div>
+                    <div class="analysis-text" id="an4"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">⚖️ 交友相处底线</div>
+                    <div class="analysis-text" id="an5"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">⏳ 友情发展节奏</div>
+                    <div class="analysis-text" id="an6"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">🛡️ 安全感来源</div>
+                    <div class="analysis-text" id="an7"></div>
+                </div>
+                <div class="analysis-item">
+                    <div class="analysis-title">💞 长期友情适配评价</div>
+                    <div class="analysis-text" id="an8"></div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="location.reload()">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+        // 25道精准交友向题目
+        const questions = [
+            { q: "结识新朋友时，你更倾向于？", o: ["主动搭话建立连接", "等待对方先靠近"] },
+            { q: "朋友聚会时你更偏爱？", o: ["热闹多人的集体活动", "小范围的深度聊天"] },
+            { q: "朋友遇到烦心事，你更擅长？", o: ["给具体建议解决问题", "耐心倾听共情安慰"] },
+            { q: "你更看重朋友的？", o: ["三观契合、思想同频", "真诚靠谱、情绪稳定"] },
+            { q: "表达友情的方式更偏向？", o: ["直接夸赞、主动关心", "默默付出、用行动支持"] },
+            { q: "你需要的交友空间是？", o: ["保持独立，互不打扰", "频繁联系，紧密联结"] },
+            { q: "和朋友约见面你会？", o: ["提前规划好行程细节", "随性决定，走到哪算哪"] },
+            { q: "你更喜欢和朋友分享？", o: ["观点想法、人生思考", "日常琐事、情绪感受"] },
+            { q: "友情中你最在意？", o: ["精神共鸣、灵魂契合", "陪伴感、被在乎的感觉"] },
+            { q: "自己遇到困难时会？", o: ["自己解决，不麻烦朋友", "主动倾诉，寻求朋友支持"] },
+            { q: "你理想的友情是？", o: ["互相成长、彼此成就", "互相陪伴、温暖治愈"] },
+            { q: "你更被哪种朋友吸引？", o: ["有主见、有思想、有深度", "阳光温暖、真诚热情"] },
+            { q: "朋友的什么行为最让你认可？", o: ["记得你的重要时刻", "关键时刻愿意帮你"] },
+            { q: "和朋友有分歧时你通常？", o: ["理性沟通解决问题", "先照顾情绪再谈事情"] },
+            { q: "你更接受的交友模式？", o: ["君子之交淡如水", "形影不离的亲密陪伴"] },
+            { q: "你在友情里更偏向？", o: ["理性判断，谨慎交心", "感性投入，用心感受"] },
+            { q: "你喜欢朋友对你？", o: ["尊重边界，给足自由", "事事分享，时刻惦记"] },
+            { q: "和朋友相处更看重？", o: ["讲道理、有逻辑", "重感情、懂包容"] },
+            { q: "你期待的友情是？", o: ["灵魂知己，无话不谈", "温暖港湾，治愈一切"] },
+            { q: "朋友什么行为最减分？", o: ["言而无信、不负责任", "忽冷忽热、不真诚"] },
+            { q: "你更擅长为朋友？", o: ["分析问题、提供方案", "倾听安慰、给予陪伴"] },
+            { q: "友情中你更希望？", o: ["彼此独立又相互扶持", "时刻黏在一起分享日常"] },
+            { q: "你判断真朋友的标准是？", o: ["关键时刻能靠得住", "日常细节能感受到在乎"] },
+            { q: "你对友情新鲜感的需求？", o: ["需要偶尔一起尝试新事物", "稳定踏实比新鲜感重要"] },
+            { q: "你最想从友情中获得？", o: ["成长与力量", "安心与温暖"] }
+        ];
+
+        // MBTI 交友深度解读库（8维度详解）
+        const mbtiData = {
+            INTJ: {
+                name: "建筑师型 · 灵魂挚友型",
+                a1: "清醒独立，宁缺毋滥，精神需求极高，只与同频的人深交",
+                a2: "有思想、有深度、不肤浅、守信用、不粘人、懂尊重",
+                a3: "直接坦诚，不讲废话，沟通高效，注重解决问题而非情绪发泄",
+                a4: "用理性与远见帮你分析问题，提供有价值的建议，是人生的军师",
+                a5: "拒绝虚伪、肤浅、无边界、言而无信的交友行为",
+                a6: "慢热谨慎，循序渐进，一旦认定便是一辈子的挚友，不轻易交心但长久",
+                a7: "朋友言行一致、有原则、有底线、关键时刻能靠得住",
+                a8: "极高，是最靠谱的长期挚友，虽不常联系但永远都在"
+            },
+            INTP: {
+                name: "逻辑学家型 · 趣味知己型",
+                a1: "自由松弛，不喜束缚，追求精神共鸣，讨厌刻意的社交套路",
+                a2: "有趣、聪明、有想法、不世俗、懂幽默、尊重边界",
+                a3: "轻松聊天，深度探讨，不喜欢无意义的寒暄和表面社交",
+                a4: "用智慧和幽默化解你的烦恼，和你一起探索世界的有趣面",
+                a5: "不接受被束缚、被道德绑架、失去独处空间、肤浅的交流",
+                a6: "顺其自然，不强求、不紧绷，舒服自在的相处最重要",
+                a7: "朋友给足自由、尊重、信任，不强迫社交、不打探隐私",
+                a8: "高，适合精神契合、彼此独立、轻松长久的灵魂友情"
+            },
+            ENTJ: {
+                name: "指挥官型 · 并肩前行型",
+                a1: "直接坦荡，目标清晰，交友也追求共同成长，拒绝无效社交",
+                a2: "优秀、自律、有能力、有担当、能跟上你的节奏和格局",
+                a3: "高效直接，解决问题导向，不内耗、不翻旧账、不搞情绪绑架",
+                a4: "强势但可靠，带你成长，给你资源，做你最稳的靠山和战友",
+                a5: "拒绝软弱、拖延、无主见、负能量、不上进的朋友",
+                a6: "节奏明快，认定就深交，不浪费时间在无效的人际关系上",
+                a7: "朋友足够优秀、忠诚、有担当、能与你并肩前行共同进步",
+                a8: "极高，强强联合，是挚友也是人生路上的最佳搭档"
+            },
+            ENTP: {
+                name: "辩论家型 · 趣味玩伴型",
+                a1: "有趣灵动，思维跳脱，热爱新鲜感，讨厌枯燥乏味的社交",
+                a2: "幽默、聪明、玩得来、不较真、有个性、能聊到一起",
+                a3: "互怼式聊天，轻松幽默，喜欢深度探讨和思想碰撞",
+                a4: "制造快乐与新鲜感，让你的生活永远充满乐趣和惊喜",
+                a5: "不接受死板、无趣、控制欲强、缺乏独立思考的朋友",
+                a6: "轻松开场，快乐相处，不压抑、不紧绷、享受当下",
+                a7: "朋友懂你的奇奇怪怪，陪你可可爱爱，一起探索新鲜事物",
+                a8: "高，有趣且真诚，是能让你一辈子开心的最佳玩伴"
+            },
+            INFJ: {
+                name: "提倡者型 · 治愈陪伴型",
+                a1: "温柔细腻，共情力极强，追求深度连接，对朋友极致专一",
+                a2: "温柔、真诚、通透、懂你、情绪稳定、注重细节和感受",
+                a3: "轻声细语，耐心倾听，默默包容，永远不会说伤人的话",
+                a4: "极致治愈，能接住你所有情绪，给你无条件的支持和偏爱",
+                a5: "零容忍谎言、敷衍、忽冷忽热、不真诚、背后议论的行为",
+                a6: "慢热深情，一旦交心便是全心全意，细水长流的陪伴",
+                a7: "朋友坚定选择你、事事有回应、永远站在你这边",
+                a8: "极高，友情天花板，温柔且长情的最佳灵魂伴侣"
+            },
+            INFP: {
+                name: "调停者型 · 温柔知己型",
+                a1: "温柔敏感，内心柔软，相信真心换真心，追求纯粹的友情",
+                a2: "温柔、善良、有耐心、懂你、愿意倾听你的所有心事",
+                a3: "温柔沟通，共情理解，拒绝指责和评判，永远包容你的不完美",
+                a4: "情绪价值拉满，永远偏爱你，是你最安心的情绪树洞",
+                a5: "需要绝对的真诚、专一、尊重，讨厌欺骗和虚伪的友情",
+                a6: "循序渐进，用心感受，用真心经营，温柔且长情",
+                a7: "朋友用心对待、细节到位、永远把你放在心上",
+                a8: "高，最温柔的挚友，能给你一生的温暖和安心"
+            },
+            ENFJ: {
+                name: "主人公型 · 暖心引领型",
+                a1: "温暖主动，共情力强，愿意付出，把朋友的事放在心上",
+                a2: "阳光、温柔、体贴、正能量、懂得照顾朋友的情绪",
+                a3: "耐心倾听，温柔沟通，总能理解并支持你的选择",
+                a4: "行走的小太阳，永远给你正能量，带你变得更好",
+                a5: "重视忠诚、尊重、真诚，拒绝背后议论和冷暴力",
+                a6: "热烈且真诚，主动靠近，用心维护，友情稳定长久",
+                a7: "朋友被你照亮、也回馈温暖、永远珍惜你的付出",
+                a8: "极高，完美挚友，能让你时刻感受到友情的温暖"
+            },
+            ENFP: {
+                name: "竞选者型 · 快乐玩伴型",
+                a1: "热情浪漫，自由灵动，分享欲极强，能给友情带来无限快乐",
+                a2: "有趣、阳光、浪漫、主动、懂你、能一起疯一起笑",
+                a3: "大胆表达感受，热情分享，喜欢和朋友有甜甜的互动",
+                a4: "快乐制造机，总能给你带来惊喜，让友情充满新鲜感",
+                a5: "需要自由、真诚、新鲜感，讨厌被束缚和敷衍",
+                a6: "快速交心，热烈投入，快乐至上，让友情永远有温度",
+                a7: "朋友陪你疯、陪你闹、永远对你保持热情和偏爱",
+                a8: "高，有趣又专一，能给你一辈子的快乐和温暖"
+            },
+            ISTJ: {
+                name: "物流师型 · 可靠陪伴型",
+                a1: "稳重踏实，责任感强，说到做到，友情专一且长久",
+                a2: "靠谱、踏实、有担当、言行一致、关键时刻能靠得住",
+                a3: "直接务实，不玩套路，有话直说，不搞情绪化的争吵",
+                a4: "用行动支持你，事事有交代，是最靠谱的后盾",
+                a5: "重视承诺、专一、责任，拒绝不靠谱和言而无信的朋友",
+                a6: "循序渐进，节奏稳定，细水长流，友情经得起时间考验",
+                a7: "朋友靠谱、专一、有担当、永远不会放你鸽子",
+                a8: "极高，最值得信赖的挚友，一生只交真心人"
+            },
+            ISFJ: {
+                name: "守卫者型 · 暖心守护型",
+                a1: "细心温柔，默默付出，包容力强，把朋友照顾得无微不至",
+                a2: "温柔、体贴、细心、有耐心、愿意为朋友付出一切",
+                a3: "温和沟通，包容迁就，永远不会说伤害朋友的话",
+                a4: "无微不至，细节里都是关心，治愈朋友所有的不安",
+                a5: "专一忠诚，需要安全感，讨厌谎言和忽冷忽热的友情",
+                a6: "慢热细心，用时间证明真心，细水长流的温暖陪伴",
+                a7: "朋友被你照顾、也懂得珍惜和回馈你的付出",
+                a8: "极高，最贴心的挚友，温柔且长情"
+            },
+            ESTJ: {
+                name: "总经理型 · 担当靠谱型",
+                a1: "直接坦荡，责任感极强，成熟稳重，友情里永远靠谱",
+                a2: "成熟、靠谱、有担当、讲道理、情绪稳定、值得托付",
+                a3: "理性沟通，解决问题，不内耗、不矫情、不翻旧账",
+                a4: "给足现实依靠，稳重可靠，让你永远有安全感",
+                a5: "拒绝不成熟、不负责任、情绪化、不靠谱的朋友",
+                a6: "节奏稳定，认真投入，奔着长久的友情去相处",
+                a7: "朋友成熟、专一、有担当、懂得尊重和珍惜",
+                a8: "高，安稳长久型，是最可靠的人生挚友"
+            },
+            ESFJ: {
+                name: "执政官型 · 暖心粘人型",
+                a1: "温暖热情，贴心照顾，重视陪伴，把朋友放在第一位",
+                a2: "温柔、贴心、热情、粘人、给足安全感和偏爱",
+                a3: "温柔沟通，事事分享，照顾朋友的所有情绪和感受",
+                a4: "暖心体贴，时刻惦记朋友，让你被友情包围",
+                a5: "需要安全感、陪伴、专一，讨厌忽冷忽热的友情",
+                a6: "主动投入，热烈真诚，陪伴是最长情的友情告白",
+                a7: "朋友时刻惦记、事事回应、给足偏爱和陪伴",
+                a8: "极高，友情幸福感拉满，温柔且长情"
+            },
+            ISTP: {
+                name: "鉴赏家型 · 自由陪伴型",
+                a1: "冷静理性，自由随性，不喜束缚，用行动表达友情",
+                a2: "冷静、独立、有趣、不粘人、懂分寸、给朋友空间",
+                a3: "简单直接，理性沟通，不喜欢情绪化的纠缠和内耗",
+                a4: "用行动支持朋友，默默守护，不擅长甜言蜜语但很靠谱",
+                a5: "需要足够空间，讨厌被管、被粘、被控制的友情",
+                a6: "轻松自在，不紧不慢，舒服的相处模式最重要",
+                a7: "朋友独立、尊重、给足自由与信任，不强迫社交",
+                a8: "中高，适合独立不粘人、轻松长久的友情"
+            },
+            ISFP: {
+                name: "探险家型 · 温柔陪伴型",
+                a1: "温柔低调，细腻真诚，用行动表达关心，安静且深情",
+                a2: "温柔、真诚、低调、细心、懂生活、有耐心",
+                a3: "安静陪伴，温和沟通，不争吵、不指责，默默支持",
+                a4: "温柔治愈，细节里的关心，默默给朋友偏爱和支持",
+                a5: "需要真诚、尊重、耐心，拒绝强迫和控制的友情",
+                a6: "慢热温柔，细水长流，安静且深情的陪伴",
+                a7: "朋友用心陪伴、细节到位、温柔且尊重",
+                a8: "高，低调真诚的挚友，安稳治愈一辈子"
+            },
+            ESTP: {
+                name: "企业家型 · 快乐玩伴型",
+                a1: "随性直接，乐观有趣，热爱自由，讨厌压力型社交",
+                a2: "幽默、阳光、直接、有趣、不矫情、能玩到一起",
+                a3: "轻松沟通，不记仇，不内耗，快乐至上的相处模式",
+                a4: "带朋友体验新鲜事物，永远不无聊，充满乐趣",
+                a5: "喜欢自由，不喜欢被管、被限制、被束缚的友情",
+                a6: "快速熟悉，轻松相处，快乐至上，不压抑不做作",
+                a7: "朋友陪你玩、给你自由、轻松不粘人",
+                a8: "中高，适合快乐至上、轻松自在的友情"
+            },
+            ESFP: {
+                name: "表演家型 · 甜系玩伴型",
+                a1: "热情直接，甜份拉满，热爱生活，让友情充满甜蜜",
+                a2: "阳光、可爱、热情、粘人、懂浪漫、能带来快乐",
+                a3: "甜甜的沟通，热情表达，喜欢和朋友贴贴分享日常",
+                a4: "快乐源泉，甜份超标，让友情每天都充满幸福感",
+                a5: "需要陪伴、夸奖、偏爱，讨厌被忽视和冷落",
+                a6: "热烈直接，快速投入，甜甜蜜蜜的友情模式",
+                a7: "朋友给足甜、陪伴、仪式感与偏爱",
+                a8: "高，最甜的挚友，能给你一辈子的甜蜜与快乐"
+            }
+        };
+
+        // 页面逻辑
+        const questionsEl = document.getElementById('questions');
+        const nextBtn = document.getElementById('nextBtn');
+        const progressEl = document.getElementById('progress');
+        const resultEl = document.getElementById('result');
+
+        let current = 0;
+        let answers = [];
+
+        function renderQuestion() {
+            questionsEl.innerHTML = '';
+            questions.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = `question-card ${index === current ? 'active' : ''}`;
+                div.innerHTML = `
+                    <div class="question-title">${index + 1}. ${item.q}</div>
+                    ${item.o.map((opt, i) => `
+                        <div class="option ${answers[index] === i ? 'selected' : ''}" 
+                             onclick="selectOption(${index}, ${i})">
+                            ${opt}
+                        </div>
+                    `).join('')}
+                `;
+                questionsEl.appendChild(div);
+            });
+            progressEl.innerText = `进度：${current} / ${questions.length}`;
+            checkNext();
+        }
+
+        function selectOption(qIndex, oIndex) {
+            answers[qIndex] = oIndex;
+            renderQuestion();
+        }
+
+        function checkNext() {
+            nextBtn.disabled = answers[current] === undefined;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (current < questions.length - 1) {
+                current++;
+                renderQuestion();
+            } else {
+                generateResult();
+            }
+        });
+
+        // 精准计算结果
+        function generateResult() {
+            document.querySelectorAll('.question-card').forEach(el => el.style.display = 'none');
+            nextBtn.style.display = 'none';
+            progressEl.style.display = 'none';
+            resultEl.style.display = 'block';
+
+            const score = { E: 0, I: 0, S: 0, N: 0, T: 0, F: 0, J: 0, P: 0 };
+            answers.forEach((ans, i) => {
+                if ([0,1,7,12,17,21].includes(i)) ans === 0 ? score.E +=1 : score.I +=1;
+                else if ([2,4,10,13,18,24].includes(i)) ans === 0 ? score.T +=1 : score.F +=1;
+                else if ([3,8,11,16,20,23].includes(i)) ans === 0 ? score.N +=1 : score.S +=1;
+                else ans === 0 ? score.J +=1 : score.P +=1;
+            });
+
+            const type = (score.E>score.I?'E':'I') + (score.N>score.S?'N':'S') + (score.T>score.F?'T':'F') + (score.J>score.P?'J':'P');
+            const data = mbtiData[type];
+
+            document.getElementById('mbtiResult').innerText = type;
+            document.getElementById('mbtiName').innerText = data.name;
+            document.getElementById('an1').innerText = data.a1;
+            document.getElementById('an2').innerText = data.a2;
+            document.getElementById('an3').innerText = data.a3;
+            document.getElementById('an4').innerText = data.a4;
+            document.getElementById('an5').innerText = data.a5;
+            document.getElementById('an6').innerText = data.a6;
+            document.getElementById('an7').innerText = data.a7;
+            document.getElementById('an8').innerText = data.a8;
+        }
+
+        renderQuestion();
+    </script>
+</body>
+</html>
